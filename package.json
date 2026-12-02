@@ -1,0 +1,22 @@
+{
+  "name": "webgis-zonasi-sman-bandarlampung",
+  "version": "2.0.0",
+  "description": "WebGIS Zonasi & Prioritas Pembangunan USB SMA Negeri Kota Bandar Lampung (Node.js + Express + PostgreSQL + Leaflet + Turf.js)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build:sql": "node database/build_sql.js",
+    "db:seed": "node database/seed.js"
+  },
+  "dependencies": {
+    "@turf/turf": "^6.5.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zonasi &amp; Prioritas USB SMAN — Kota Bandar Lampung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="lib/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimalist Architectural Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+            <line x1="9" y1="3" x2="9" y2="18" />
+            <line x1="15" y1="6" x2="15" y2="21" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>Zonasi &amp; Prioritas USB SMA Negeri</h1>
+            <span class="status-chip" id="dbBadge"><span class="status-dot"></span><span>Menghubungkan DB...</span></span>
+          </div>
+          <p>Kota Bandar Lampung &middot; EPSG:4326 &middot; BIG RBI 50K, Kemendikdasmen &amp; BPS</p>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="telemetry-strip" id="topStats">
+          <div class="metric-chip"><strong id="statKec">20</strong><span>Kecamatan</span></div>
+          <div class="metric-chip"><strong id="statSman">-</strong><span>Titik SMAN</span></div>
+          <div class="metric-chip metric-warn"><strong id="statBlank">-</strong><span>0 SMAN</span></div>
+        </div>
+        <div class="top-actions">
+          <button id="btnManageSchools" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span>Tabel SMAN</span>
+          </button>
+          <button id="btnInfoSource" class="btn btn-ghost-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Metodologi</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Bleed Map Workspace with Floating Glass Panels -->
+    <main class="map-stage">
+      <div id="map"></div>
+
+      <!-- Left Floating Control Dock -->
+      <aside class="floating-dock left-dock" id="leftDock">
+        <div class="dock-header">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="tabPeta" role="tab">Peta &amp; Layer</button>
+            <button class="tab-btn" data-tab="tabAnalisis" role="tab">Analisis</button>
+            <button class="tab-btn" data-tab="tabCrud" role="tab">Kelola DB</button>
+          </div>
+          <button id="btnToggleDock" class="icon-btn" title="Sembunyikan/tampilkan panel" aria-label="Toggle Panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+
+        <div class="dock-body">
+          <!-- TAB 1: PETA & LAYER -->
+          <div class="tab-pane active" id="tabPeta">
+            <div class="section-block">
+              <div class="section-label">Mode Peta Tematik (P2&ndash;P5)</div>
+              <div class="mode-list" id="modeGroup">
+                <label class="mode-option active">
+                  <input type="radio" name="mapMode" value="p4" checked />
+                  <span class="swatch-preview p4-preview"></span>
+                  <span class="mode-copy">
+                    <b>P4 &middot; Prioritas USB SMAN</b>
+                    <small>Skor berbobot dinamis (Ordinal)</small>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="mapMode" value="p5" />
+                  <span class="swatch-preview p5-preview"></span>
+                  <span class="mode-copy">
+                    <b>P5 &middot; Kepadatan Dinamis</b>
+                    <small>Time-series &amp; slider tahun (Rasio relatif)</small>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="mapMode" value="p2" />
+                  <span class="swatch-preview p2-preview"></span>
+                  <span class="mode-copy">
+                    <b>P2 &middot; Status Ketersediaan</b>
+                    <small>Punya SMAN vs Blank Spot (Nominal)</small>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="mapMode" value="p3" />
+                  <span class="swatch-preview p3-preview"></span>
+                  <span class="mode-copy">
+                    <b>P3 &middot; Jumlah Penduduk</b>
+                    <small>Simbol titik proporsional (Rasio absolut)</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="section-block">
+              <div class="section-label">Peta Dasar (Basemap)</div>
+              <div class="segmented-basemap" id="basemapGroup">
+                <button type="button" class="seg-btn active" data-basemap="esri_gray">Light Gray</button>
+                <button type="button" class="seg-btn" data-basemap="osm">OpenStreetMap</button>
+                <button type="button" class="seg-btn" data-basemap="esri_sat">Satelit</button>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="section-block">
+              <div class="section-label">Overlay Layer Spasial</div>
+              <label class="switch-row">
+                <span>Titik SMAN (PostgreSQL)</span>
+                <input type="checkbox" id="chkSman" checked />
+                <span class="switch-ui"></span>
+              </label>
+              <label class="switch-row">
+                <span>Buffer Zonasi 2.000 m (Dinamis)</span>
+                <input type="checkbox" id="chkBuffer" checked />
+                <span class="switch-ui"></span>
+              </label>
+              <label class="switch-row">
+                <span>Jaringan Jalan Utama (RBI)</span>
+                <input type="checkbox" id="chkJalan" />
+                <span class="switch-ui"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- TAB 2: ANALISIS SPASIAL & PERINGKAT -->
+          <div class="tab-pane" id="tabAnalisis">
+            <div class="section-block">
+              <div class="section-label">Query Spasial Radius &amp; Point-in-Polygon</div>
+              <p class="helper-copy">Menjalankan fungsi SQL <code>hitung_jarak_meter</code> di PostgreSQL dari titik uji mana saja pada peta.</p>
+              <div class="inline-controls">
+                <select id="selQueryRadius" aria-label="Radius pencarian">
+                  <option value="1000">Radius 1.000 m</option>
+                  <option value="2000" selected>Radius 2.000 m</option>
+                  <option value="3000">Radius 3.000 m</option>
+                </select>
+                <button id="btnQueryRadius" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+                  <span>Cek Titik di Peta</span>
+                </button>
+              </div>
+              <div id="radiusResult" class="query-card hidden"></div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="section-block">
+              <div class="section-label">Peringkat Prioritas USB SMAN</div>
+              <p class="helper-copy">Klik kecamatan untuk memfokuskan peta &amp; membuka grafik tren.</p>
+              <div id="topPriorityList" class="prio-list"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: KELOLA DATA DB (CRUD) -->
+          <div class="tab-pane" id="tabCrud">
+            <div class="section-block">
+              <div class="section-label">CRUD Titik SMA Negeri</div>
+              <p class="helper-copy">Tambah di peta, ubah atribut lewat marker/tabel, atau hapus data langsung di PostgreSQL.</p>
+              <div class="btn-pair">
+                <button id="btnAddSchoolMode" class="btn btn-primary" style="flex:1;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
+                  <span>+ Tambah di Peta</span>
+                </button>
+                <button id="btnResetSimSchools" class="btn btn-outline" title="Hapus sekolah usulan non-bawaan">Reset Uji</button>
+              </div>
+              <div id="simStatus" class="status-inline"></div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="section-block">
+              <div class="section-label">CRUD Data Penduduk Dinamis (P5)</div>
+              <div class="form-split">
+                <label class="inp-group">
+                  <span>Tahun</span>
+                  <input type="number" id="inpNewYear" value="2025" min="2015" max="2050" />
+                </label>
+                <label class="inp-group">
+                  <span>Kecamatan</span>
+                  <select id="selDemoKec"></select>
+                </label>
+              </div>
+              <label class="inp-group" style="margin-top:8px;">
+                <span>Jumlah Penduduk (jiwa)</span>
+                <input type="number" id="inpNewPop" value="78500" min="100" step="100" />
+              </label>
+              <div class="crud-actions">
+                <button id="btnAddPeriod" class="btn btn-primary">+ Tambah Tahun</button>
+                <button id="btnEditPeriod" class="btn btn-outline">Ubah Data</button>
+                <button id="btnDeletePeriod" class="btn btn-danger-soft" title="Hapus periode tahun ini">Hapus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dock Re-open Floating Button (visible when dock collapsed) -->
+      <button id="btnExpandDock" class="expand-dock-btn hidden" title="Buka Panel Kontrol">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <span>Panel Kontrol</span>
+      </button>
+
+      <!-- DB Connection Notice Banner (Only shown when PostgreSQL disconnected) -->
+      <div id="dbBanner" class="db-banner hidden"></div>
+
+      <!-- Right Floating Kecamatan Inspector -->
+      <aside class="floating-dock right-dock hidden" id="rightDock">
+        <div class="inspector-head">
+          <div>
+            <span class="inspector-kicker">Detail Wilayah</span>
+            <h2 id="inspKecName">-</h2>
+          </div>
+          <div class="inspector-head-right">
+            <span class="prio-pill" id="inspPrioBadge">-</span>
+            <button id="btnCloseRightDock" class="icon-btn-sm" aria-label="Tutup detail">&times;</button>
+          </div>
+        </div>
+
+        <div id="kecDetail" class="kpi-grid"></div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span>Tren Kepadatan Penduduk</span>
+            <small>jiwa / km&sup2;</small>
+          </div>
+          <canvas id="trendChart" width="296" height="154"></canvas>
+        </div>
+      </aside>
+
+      <!-- Time Slider Bar (P5) -->
+      <div class="time-bar" id="timeBar">
+        <div class="time-bar-head">
+          <span>Periode Runtun Waktu &middot; <strong id="lblYear">2024</strong></span>
+          <button id="btnPlay" class="btn btn-mini">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Putar Tren</span>
+          </button>
+        </div>
+        <input type="range" id="yearSlider" min="0" max="4" value="4" step="1" />
+        <div class="year-ticks" id="yearTicks"></div>
+      </div>
+
+      <!-- Bottom-Right Cartographic Legend Card -->
+      <div class="legend-card" id="legendBox"></div>
+
+      <!-- Subtle Toast Notification -->
+      <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit Sekolah -->
+  <div id="schoolModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="schoolModalTitle">Tambah Titik SMAN</h3>
+        <button class="modal-close" data-close="schoolModal">&times;</button>
+      </div>
+      <form id="schoolForm" class="modal-body">
+        <input type="hidden" id="frmSchoolId" />
+        <label class="inp-group">
+          <span>Nama Sekolah</span>
+          <input type="text" id="frmSchoolName" required placeholder="Contoh: SMAN 18 Bandar Lampung (Usulan)" />
+        </label>
+        <div class="form-split-eq">
+          <label class="inp-group">
+            <span>NPSN</span>
+            <input type="text" id="frmSchoolNpsn" placeholder="USULAN / 8 digit NPSN" />
+          </label>
+          <label class="inp-group">
+            <span>Status Sekolah</span>
+            <select id="frmSchoolStatus">
+              <option value="Rencana USB">Rencana USB</option>
+              <option value="Eksisting">Eksisting</option>
+            </select>
+          </label>
+        </div>
+        <label class="inp-group">
+          <span>Alamat</span>
+          <input type="text" id="frmSchoolAlamat" placeholder="Alamat jalan / kelurahan" />
+        </label>
+        <div class="form-split-3">
+          <label class="inp-group">
+            <span>Latitude</span>
+            <input type="number" step="0.000001" id="frmSchoolLat" required />
+          </label>
+          <label class="inp-group">
+            <span>Longitude</span>
+            <input type="number" step="0.000001" id="frmSchoolLng" required />
+          </label>
+          <label class="inp-group">
+            <span>Radius (m)</span>
+            <input type="number" min="500" max="10000" step="100" id="frmSchoolRadius" value="2000" required />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close="schoolModal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan ke PostgreSQL</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Daftar & CRUD Seluruh SMAN -->
+  <div id="schoolListModal" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3>Manajemen Titik SMA Negeri (PostgreSQL)</h3>
+        <button class="modal-close" data-close="schoolListModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-toolbar">
+          <input type="text" id="txtSearchSchool" placeholder="Cari nama sekolah atau kecamatan..." />
+          <button id="btnNewSchoolFromModal" class="btn btn-primary">+ Tambah Manual</button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nama Sekolah</th>
+                <th>Status</th>
+                <th>Kecamatan (PiP)</th>
+                <th>Radius</th>
+                <th style="text-align:right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="schoolTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sumber Data & Metodologi -->
+  <div id="infoModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Sumber Data, CRS, &amp; Metodologi Analisis</h3>
+        <button class="modal-close" data-close="infoModal">&times;</button>
+      </div>
+      <div class="modal-body info-body">
+        <p><strong>Sistem Referensi Koordinat:</strong> WGS 84 Geografis (<code>EPSG:4326</code>) pada pertukaran REST API GeoJSON WebGIS dan UTM Zone 48S (<code>EPSG:32748</code>) pada pengolahan metrik awal di QGIS.</p>
+        <h4>Sumber Data Resmi</h4>
+        <ul>
+          <li><strong>Batas 20 Kecamatan &amp; Jaringan Jalan:</strong> Peta Rupa Bumi Indonesia (RBI) Skala 1:50.000 &mdash; Badan Informasi Geospasial (BIG).</li>
+          <li><strong>Sebaran 17 SMA Negeri Eksisting:</strong> Pusdatin Kemendikdasmen &amp; digitasi koordinat gedung sekolah pada citra satelit.</li>
+          <li><strong>Data Penduduk 2020&ndash;2024 &amp; Murid SMP:</strong> BPS Kota Bandar Lampung (<em>Kota Bandar Lampung Dalam Angka</em>).</li>
+        </ul>
+        <h4>Model Skor Berbobot Dinamis</h4>
+        <div class="formula-box">
+          <code>Skor = (0,40 &times; Blank Spot) + (0,30 &times; Kepadatan) + (0,30 &times; Ketiadaan SMAN)</code>
+        </div>
+        <ul>
+          <li><strong>Prioritas Tinggi:</strong> Skor &ge; 2,30</li>
+          <li><strong>Prioritas Sedang:</strong> Skor 1,70 &ndash; 2,29</li>
+          <li><strong>Prioritas Rendah:</strong> Skor &lt; 1,70</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
