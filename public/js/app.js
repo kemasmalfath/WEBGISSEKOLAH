@@ -707,6 +707,16 @@ document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeModal(btn.getAttribute("data-close")); });
   });
+  document.querySelectorAll(".modal").forEach(function (overlay) {
+    overlay.addEventListener("click", function (ev) {
+      if (ev.target === overlay) overlay.classList.add("hidden");
+    });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      document.querySelectorAll(".modal").forEach(function (m) { m.classList.add("hidden"); });
+    }
+  });
 
   function openSchoolModal(school) {
     var isEdit = Boolean(school && school.id);
