@@ -216,7 +216,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var fill = "#f8fafc";
     var fillOp = 0.78;
 
-    if (state.mode === "p4") fill = getColorP4(p.prioritas);
+    if (state.mode === "p1") {
+      fill = "#f1f5f9";
+      fillOp = 0.45;
+    } else if (state.mode === "p4") fill = getColorP4(p.prioritas);
     else if (state.mode === "p5") {
       var yr = state.years[state.currentYearIdx];
       var rec = (p._series && p._series[yr]) || { kpdt: p.kpdt_terbaru };
@@ -390,6 +393,11 @@ document.addEventListener("DOMContentLoaded", function () {
       tb.classList.remove("visible");
       stopPlay();
     }
+    var chkJalan = document.getElementById("chkJalan");
+    if (state.mode === "p1") {
+      if (!map.hasLayer(jalanLayer)) map.addLayer(jalanLayer);
+      if (chkJalan) chkJalan.checked = true;
+    }
     renderMainPolygons();
     renderP3Circles();
     renderLegend();
@@ -402,7 +410,12 @@ document.addEventListener("DOMContentLoaded", function () {
   function renderLegend() {
     var box = document.getElementById("legendBox");
     var html = "";
-    if (state.mode === "p4") {
+    if (state.mode === "p1") {
+      html += "<h4>Lokasi &amp; Jaringan Jalan (P1)</h4>";
+      html += "<div class='leg-item'><span style='width:16px;height:3px;background:#b91c1c;display:inline-block;'></span> Jalan Arteri</div>";
+      html += "<div class='leg-item'><span style='width:16px;height:2px;background:#ea580c;display:inline-block;'></span> Jalan Kolektor</div>";
+      html += itemSwatch("#f1f5f9", "Batas 20 Kecamatan");
+    } else if (state.mode === "p4") {
       html += "<h4>Prioritas USB SMAN (P4)</h4>";
       html += itemSwatch("#b30000", "Tinggi (Skor &ge; 2,30)");
       html += itemSwatch("#fd8d3c", "Sedang (1,70 &ndash; 2,29)");

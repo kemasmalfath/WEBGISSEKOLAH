@@ -385,6 +385,9 @@ html, body {
   border: 1px solid rgba(15, 23, 42, 0.12);
   flex-shrink: 0;
 }
+.p1-preview {
+  background: linear-gradient(155deg, #f8fafc 42%, #b91c1c 46%, #b91c1c 56%, #f8fafc 60%);
+}
 .p4-preview { background: linear-gradient(135deg, #fef0d9 0%, #fd8d3c 50%, #b30000 100%); }
 .p5-preview { background: linear-gradient(135deg, #deebf7 0%, #4292c6 50%, #08306b 100%); }
 .p2-preview { background: linear-gradient(135deg, #93c5fd 50%, #fdba74 50%); }

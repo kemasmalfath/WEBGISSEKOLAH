@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="lib/leaflet/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css?v=3" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -71,22 +71,14 @@
           <!-- TAB 1: PETA & LAYER -->
           <div class="tab-pane active" id="tabPeta">
             <div class="section-block">
-              <div class="section-label">Mode Peta Tematik (P2&ndash;P5)</div>
+              <div class="section-label">Mode Peta Tematik (P1&ndash;P5)</div>
               <div class="mode-list" id="modeGroup">
-                <label class="mode-option active">
-                  <input type="radio" name="mapMode" value="p4" checked />
-                  <span class="swatch-preview p4-preview"></span>
-                  <span class="mode-copy">
-                    <b>P4 &middot; Prioritas USB SMAN</b>
-                    <small>Skor berbobot dinamis (Ordinal)</small>
-                  </span>
-                </label>
                 <label class="mode-option">
-                  <input type="radio" name="mapMode" value="p5" />
-                  <span class="swatch-preview p5-preview"></span>
+                  <input type="radio" name="mapMode" value="p1" />
+                  <span class="swatch-preview p1-preview"></span>
                   <span class="mode-copy">
-                    <b>P5 &middot; Kepadatan Dinamis</b>
-                    <small>Time-series &amp; slider tahun (Rasio relatif)</small>
+                    <b>P1 &middot; Lokasi &amp; Jaringan Jalan</b>
+                    <small>Batas 20 kec. &amp; jalan utama (Nominal)</small>
                   </span>
                 </label>
                 <label class="mode-option">
@@ -103,6 +95,22 @@
                   <span class="mode-copy">
                     <b>P3 &middot; Jumlah Penduduk</b>
                     <small>Simbol titik proporsional (Rasio absolut)</small>
+                  </span>
+                </label>
+                <label class="mode-option active">
+                  <input type="radio" name="mapMode" value="p4" checked />
+                  <span class="swatch-preview p4-preview"></span>
+                  <span class="mode-copy">
+                    <b>P4 &middot; Prioritas USB SMAN</b>
+                    <small>Skor berbobot dinamis (Ordinal)</small>
+                  </span>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="mapMode" value="p5" />
+                  <span class="swatch-preview p5-preview"></span>
+                  <span class="mode-copy">
+                    <b>P5 &middot; Kepadatan Dinamis</b>
+                    <small>Time-series &amp; slider tahun (Rasio relatif)</small>
                   </span>
                 </label>
               </div>
@@ -377,6 +385,6 @@
   </div>
 
   <script src="lib/leaflet/leaflet.js"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>
