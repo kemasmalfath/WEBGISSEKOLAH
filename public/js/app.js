@@ -38,11 +38,11 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   var kecamatanLayer = null;
-  var p3Layer = L.layerGroup().addTo(map);
-  var bufferLayer = L.layerGroup().addTo(map);
-  var jalanLayer = L.layerGroup();
-  var smanLayer = L.layerGroup().addTo(map);
-  var queryLayer = L.layerGroup().addTo(map);
+  var p3Layer = L.featureGroup().addTo(map);
+  var bufferLayer = L.featureGroup().addTo(map);
+  var jalanLayer = L.featureGroup();
+  var smanLayer = L.featureGroup().addTo(map);
+  var queryLayer = L.featureGroup().addTo(map);
 
   // ==================== UI FEEDBACK & DOCK ====================
   function showToast(msg, isError) {
