@@ -586,17 +586,26 @@ input:focus, select:focus { border-color: var(--accent); }
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px;
+  min-width: 0;
+  overflow: hidden;
 }
 .chart-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 8px;
   margin-bottom: 4px;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--ink);
 }
-.chart-head small { color: var(--ink-muted); font-size: 10.5px; }
+.chart-head small { color: var(--ink-muted); font-size: 10.5px; white-space: nowrap; }
+#trendChart {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
 
 /* ==================== FLOATING TIME BAR & LEGEND ==================== */
 .time-bar {
@@ -771,10 +780,13 @@ input:focus, select:focus { border-color: var(--accent); }
 @media (max-width: 1360px) {
   .telemetry-strip { display: none; }
 }
+@media (max-width: 1140px) {
+  .brand-text p { display: none; }
+}
 @media (max-width: 1024px) {
-  .left-dock { width: 310px; }
-  .leaflet-left { left: 328px; }
-  .right-dock { width: 290px; }
+  .left-dock { width: 296px; }
+  .leaflet-left { left: 314px; }
+  .right-dock { width: 286px; }
 }
 @media (max-width: 780px) {
   .brand-text p { display: none; }

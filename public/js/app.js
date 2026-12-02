@@ -162,7 +162,11 @@ document.addEventListener("DOMContentLoaded", function () {
     renderSchoolTable();
 
     if (!state.initialFitted && kecamatanLayer) {
-      map.fitBounds(kecamatanLayer.getBounds(), { padding: [30, 30] });
+      var isWide = window.innerWidth > 900;
+      map.fitBounds(kecamatanLayer.getBounds(), {
+        paddingTopLeft: isWide ? [365, 24] : [20, 20],
+        paddingBottomRight: isWide ? [345, 24] : [20, 20]
+      });
       state.initialFitted = true;
     }
   }
@@ -474,7 +478,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var maxV = Math.max.apply(null, vals) * 1.07;
     if (maxV === minV) maxV = minV + 100;
 
-    var padL = 44, padR = 14, padT = 16, padB = 24;
+    var padL = 44, padR = 20, padT = 16, padB = 24;
     var plotW = w - padL - padR;
     var plotH = h - padT - padB;
 
